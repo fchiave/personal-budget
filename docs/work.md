@@ -273,4 +273,41 @@ id (PRIMARY KEY), transaction_date, posted_date, card_no, raw_description, bank_
 
 ---
 
+4. Implement migration system
+
+Simple migration in db_client.py.
+Creates table if it doesn't exist ye as per schema.sql.
+
+---
+
+5. Implement fingerprint algorithm
+
+Doing simple hashing based on [raw_description, transaction-date, amount_centts, occurrence].
+
+---
+
 Files created under ledger/. Created as per LLM suggestions. No testing done yet. Marking as WIP.
+
+Currently reworking project structure. Looking to change to the following:
+```
+src/
+├─ core/
+│   ├─ __init__.py          # Re‑exports the data types
+│   ├─ models.py            # ----- 1. Domain models (Transaction, LedgerEntry, etc.)
+│   ├─ utils.py             # ----- 2. Helpers (CSV -> Transaction, Transaction -> LedgerEntry)
+│   └─ fingerprint.py       # ----- 3. Fingerprint Generator utility
+│
+├─ ingest/
+│   ├─ __init__.py          # (optional) re‑exports csv_loader
+│   └─ csv_loader.py        # ----- 4. CSV loader that creates Transaction objects
+│
+└─ ledger/
+    ├─ __init__.py          # Re‑exports db_client and any public helpers
+    ├─ db_client.py         # ----- 5. SQLite persistence layer (CRUD, migration)
+    └─ schema.sql           # ----- 6. Raw SQL table definition
+```
+
+General objects now live in src/core.
+Ingestion layer purely defines orchestration of utilities.
+Ledger layer is a clean SQLite wrapper that exposes API for interaction
+Repo is cleaned up and more intentional now.

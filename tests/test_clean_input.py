@@ -4,7 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from src.clean_input import Transaction, load_capital_one_csv
+from src.core import Transaction
+from src.ingest import load_capital_one_csv
 
 # ---------------------------------------------------------------------------
 # Helper to write sample CSV
