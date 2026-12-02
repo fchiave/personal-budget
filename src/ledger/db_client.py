@@ -15,7 +15,7 @@ Utility functions for the SQLite ledger.
 import sqlite3
 from pathlib import Path
 
-from .models import LedgerEntry
+from .entities import LedgerEntry
 
 # --------------------------------------------------------------------------- #
 # Configuration

@@ -25,3 +25,4 @@ CREATE TABLE IF NOT EXISTS ledger (
 
 CREATE INDEX IF NOT EXISTS idx_ledger_status ON ledger(status);
 CREATE INDEX IF NOT EXISTS idx_ledger_fingerprint ON ledger(fingerprint);
+CREATE INDEX IF NOT EXISTS idx_ledger_card_no ON ledger(card_no);
