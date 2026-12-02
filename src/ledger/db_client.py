@@ -1,6 +1,6 @@
 # src/ledger/db.py
 """
-Utility functions for the SQLite ledger.
+SQLite ledger persistence layer.
 
 - migrate() → create the table
 - insert_transactions() → bulk-insert (ignores duplicates)
@@ -15,7 +15,7 @@ Utility functions for the SQLite ledger.
 import sqlite3
 from pathlib import Path
 
-from .entities import LedgerEntry
+from src.core import LedgerEntry
 
 # --------------------------------------------------------------------------- #
 # Configuration
@@ -30,6 +30,11 @@ SCHEMA_PATH = Path(__file__).parent / "schema.sql"
 # --------------------------------------------------------------------------- #
 # Connection helpers
 # --------------------------------------------------------------------------- #
+
+
+def set_db_path(path: Path | str) -> None:
+    global DB_PATH
+    DB_PATH = Path(path)
 
 
 def get_conn() -> sqlite3.Connection:

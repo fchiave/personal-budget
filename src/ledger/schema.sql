@@ -16,11 +16,11 @@ CREATE TABLE IF NOT EXISTS ledger (
     clean_merchant TEXT,
     clean_category TEXT,
 
-    status TEXT NOT NULL DEFAULT 'pending',
+    status TEXT NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending','categorized','needs_review','verified')),
 
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX IF NOT EXISTS idx_ledger_status ON ledger(status);
