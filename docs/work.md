@@ -200,3 +200,77 @@ Key design notes for database implementation (`feat/sqlite-ledger`):
 - **Same-day deduplication:** Compute a SHA-256 `fingerprint` from raw bank fields plus a per-file occurrence counter so identical same-day purchases (e.g., two coffees at the same spot) are both preserved, while re-importing overlapping monthly statements is safely skipped via `INSERT OR IGNORE`.
 - **Exact currency storage:** Store `amount_cents` as `INTEGER` (`int(amount * 100)`) instead of `REAL` to prevent floating-point rounding drift.
 - **LLM-ready schema:** Keep raw bank fields (`raw_description`, `bank_category`) alongside nullable enrichment columns (`clean_merchant`, `clean_category`, `status`) so `qwen3:14b` only processes newly inserted rows and can be re-run safely if prompts change.
+
+Deciding on folder structure for SQLite db add.
+Under src/, I'll have subfolders that encapsulate each "micro-service".
+- src/ingest/
+- src/ledger/
+- src/llm/
+- src/report/
+
+Tasks:
+1. Define ledger/ package
+2. Define LedgerEntry dataclass -- defines what a transaction looks like with strong typing
+3. Create a schema.sql
+4. Implement migration system
+5. Implement fingerprint algorithm
+6. Hook up ingestion flow
+7. Verify transaction boundaries
+8. Add LLM integration columns - clean_merchant, clean_category, status
+9. Enumerate `status` lifecycle - pending, categorized, needs_review, verified
+10. Add error handling
+11. Create unit tests and integration tests
+- Create temp DB file, call `migrate()`, insert known set of rows, verify deduplication works.
+12. Include new unit tests in CI integration
+13. Update README with db snippet.
+
+---
+
+1. Define ledger/ package
+
+```
+src/
+└─ ledger/
+   ├─ __init__.py          # expose a tidy API
+   ├─ models.py            # Python representation of a ledger row
+   ├─ db.py                # connection helpers, migrations, CRUD
+   └─ schema.sql           # raw CREATE TABLE / indices
+```
+
+\_\_init__.py exposes the clean public API so callers don't have to dig into internal modules.
+
+models.py defines the Python shape of the data.
+
+db.py is the engine that runs the database - connects to sqlite, builds the database from schema.sql, and handles adding/querying transactions as models.py objects.
+
+schema.sql defines the database table - columns, types, constraints, indexes, etc.
+
+---
+
+2. Define LedgerEntry dataclass -- defines what a transaction looks like with strong typing
+
+```python
+@dataclass(frozen=True, slots=True)
+class LedgerEntry:
+    transaction_date: date
+    posted_date: date
+    card_no: str
+    raw_description: str
+    bank_category: str | None
+    fingerprint: str
+    amount_cents: int
+    clean_merchant: str | None
+    clean_category: str | None
+    status: str
+```
+
+---
+
+3. Create a schema.sql
+
+Table consists of:
+id (PRIMARY KEY), transaction_date, posted_date, card_no, raw_description, bank_category, fingerprint (UNIQUE), amount_cents, clean_merchant, clean_category, status ('pending','categorized','needs_review','verified'), created_at, updated_at
+
+---
+
+Files created under ledger/. Created as per LLM suggestions. No testing done yet. Marking as WIP.
