@@ -103,8 +103,8 @@ class LedgerEntry:
 
         return LedgerEntry(
             id=_id,
-            transaction_date=transaction_date,
-            posted_date=posted_date,
+            transaction_date=date.fromisoformat(transaction_date),
+            posted_date=date.fromisoformat(posted_date),
             card_no=card_no,
             raw_description=raw_description,
             bank_category=bank_category,
