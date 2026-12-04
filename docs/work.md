@@ -346,4 +346,6 @@ ledger/db_client.py runs the database - connects to sqlite, builds the database 
 - `fetch_by_status` to return rows whose `status` matches the supplied value
 - `update_status` to batch-update the status column for a list of entries
 
-Tests live in `tests/` and grouped in files by sub-system (`core`, `ledger`, etc)
+Tests live in `tests/` and grouped in files by sub-system (`core`, `ledger`, etc).
+Test fixtures live in conftest.py with general
+TODO: clean up test_core.py, verify that i'm approaching testing the right way,
