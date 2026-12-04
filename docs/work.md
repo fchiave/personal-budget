@@ -220,7 +220,6 @@ Tasks:
 9. Enumerate `status` lifecycle - pending, categorized, needs_review, verified
 10. Add error handling
 11. Create unit tests and integration tests
-- Create temp DB file, call `migrate()`, insert known set of rows, verify deduplication works.
 12. Include new unit tests in CI integration
 13. Update README with db snippet.
 
@@ -311,3 +310,40 @@ General objects now live in src/core.
 Ingestion layer purely defines orchestration of utilities.
 Ledger layer is a clean SQLite wrapper that exposes API for interaction
 Repo is cleaned up and more intentional now.
+
+
+core/models.py defines:
+- `REQUIRED_COLUMNS` for CSV row validation
+- `Transaction` as the data type for data coming from csvs
+- `LedgerEntry` as the pre-database data type, comes from Transaction
+
+core/utils contains helper functions:
+- `validate_csv_row` to ensure that incoming CSV row data is safe to use
+- `row[s]_to_transaction[s]` to convert one / a list of CSV rows to one / a list of Transactions objects
+- `transaction[s]_to_ledger_entry[ies]` to convert one / a list of Transaction objectts to one / a list of LedgerEntry objectst
+- `parse_amount` to calculate the true value of a entry (credit - debit)
+
+ledger/schema.sql defines the db table - columns, types, constraints, indexes, etc.
+Table consists of:
+- `id` (PRIMARY KEY),
+- `transaction_date`, 
+- `posted_date`, 
+- `card_no`, 
+- `raw_description`,
+- `bank_category`,
+- `fingerprint` (UNIQUE),
+- `amount_cents`,
+- `clean_merchant`,
+- `clean_category`,
+- `status` ('pending','categorized','needs_review','verified'),
+- `created_at`,
+- `updated_at`
+
+ledger/db_client.py runs the database - connects to sqlite, builds the database from schema.sql, and handles adding/querying transactions as models.py objects. It defines:
+- `get_conn` to return a new SQLite connection to the database
+- `migrate` to create the database from the schema defined at `ledger/schema.sql` if it doesn't already exist
+- `insert_transactions` to bulk-insert a sequence of LedgerEntry objects.
+- `fetch_by_status` to return rows whose `status` matches the supplied value
+- `update_status` to batch-update the status column for a list of entries
+
+Tests live in `tests/` and grouped in files by sub-system (`core`, `ledger`, etc)

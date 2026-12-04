@@ -7,6 +7,7 @@ import pytest
 from src.core import (
     LedgerEntry,
     Transaction,
+    fingerprint,
     parse_amount,
     row_to_transaction,
     transaction_to_ledger_entry,
@@ -123,3 +124,17 @@ def test_transactions_to_ledger_entries_list():
     assert len(entries) == 2
     assert entries[0].amount_cents == -1000
     assert entries[1].amount_cents == 2000
+
+
+# --------------------------------------------------------------------------- #
+# fingerprint tests
+# --------------------------------------------------------------------------- #
+def test_fingerprint_deterministic():
+    digest = fingerprint(
+        raw_description="TEST DESC",
+        transaction_date=date(2026, 1, 1),
+        amount_cents=12345,
+        occurrence=0,
+    )
+    # Pre-computed hash for the given input
+    assert digest == ("05a467eb38a444c54636e2fb09dd396b74008b7bb1a72ec2bd476c98df57f1f5")
