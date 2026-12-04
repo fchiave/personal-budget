@@ -68,8 +68,8 @@ class LedgerEntry:
         the INSERT statement.  Do **not** include the auto-generated `id`.
         """
         return (
-            self.transaction_date,
-            self.posted_date,
+            self.transaction_date.isoformat(),
+            self.posted_date.isoformat(),
             self.card_no,
             self.raw_description,
             self.bank_category,
