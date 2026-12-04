@@ -1,6 +1,7 @@
+from datetime import date
 from decimal import Decimal
 
-from src.core import LedgerEntry, Transaction, fingerprint
+from src.core import REQUIRED_COLUMNS, LedgerEntry, Transaction, fingerprint
 
 
 def parse_amount(debit_raw: str | None, credit_raw: str | None) -> Decimal:
@@ -20,7 +21,35 @@ def parse_amount(debit_raw: str | None, credit_raw: str | None) -> Decimal:
     return credit - debit
 
 
-def ledger_entry_from_tx(tx: Transaction, occurrence: int = 0) -> LedgerEntry:
+def validate_csv_row(row: dict[str, str]) -> None:
+    """Ensure all required columns exist in the row."""
+    missing = REQUIRED_COLUMNS - row.keys()
+    if missing:
+        raise ValueError(f"Row missing columns: {sorted(missing)}")
+
+
+# CSV Row -> Transaction Helpers
+def row_to_transaction(row: dict[str, str]) -> Transaction:
+    """Converts a CSV row (dict) into a Transaction instance"""
+    validate_csv_row(row)
+
+    return Transaction(
+        transaction_date=date.fromisoformat(row["Transaction Date"].strip()),
+        posted_date=date.fromisoformat(row["Posted Date"].strip()),
+        card_no=row["Card No."].strip(),
+        description=row["Description"].strip(),
+        category=row["Category"].strip(),
+        amount=parse_amount(row["Debit"], row["Credit"]),
+    )
+
+
+def rows_to_transactions(rows: list[dict[str, str]]) -> list[Transaction]:
+    """Converts a list of CSV row object into a list of Transaction objects"""
+    return [row_to_transaction(row) for row in rows]
+
+
+# Transaction -> LedgerEntry Helpers
+def transaction_to_ledger_entry(tx: Transaction, occurrence: int = 0) -> LedgerEntry:
     """Return a LedgerEntry ready for persistence, given a Transaction."""
     return LedgerEntry(
         transaction_date=tx.transaction_date,
@@ -38,17 +67,8 @@ def ledger_entry_from_tx(tx: Transaction, occurrence: int = 0) -> LedgerEntry:
     )
 
 
-# TODO: extract this from csv_loader.py
-# def row_to_transaction(row: Dict[str, str]) -> Transaction:
-#     """
-#     Transform a CSV row (dict of raw strings) into a Transaction instance.
-#
-#     Expected keys:
-#         - Transaction Date
-#         - Posted Date
-#         - Card No.
-#         - Description
-#         - Category
-#         - Debit
-#         - Credit
-#     """
+def transactions_to_ledger_entries(
+    txs: list[Transaction], occurrence: int = 0
+) -> list[LedgerEntry]:
+    """Converts a list of Transaction objects into a list of LedgerEntry objects"""
+    return [transaction_to_ledger_entry(tx, occurrence) for tx in txs]
