@@ -1,8 +1,7 @@
 # tests/test_ledger.py
 import datetime
 import decimal
-import pathlib
-import tempfile
+from pathlib import Path
 
 import pytest
 
@@ -11,34 +10,19 @@ from src.core.utils import transaction_to_ledger_entry
 from src.ledger import (
     fetch_by_status,
     insert_transactions,
-    migrate,
-    set_db_path,
 )
-
-
-# --------------------------------------------------------------------------- #
-# Fixture - isolated SQLite database per test
-# --------------------------------------------------------------------------- #
-@pytest.fixture
-def temp_db():
-    """Create a temporary SQLite file, point the client at it, run migration."""
-    with tempfile.TemporaryDirectory() as tmpdir:
-        db_path = pathlib.Path(tmpdir) / "ledger_test.db"
-        set_db_path(db_path)
-        migrate()
-        yield db_path
 
 
 # --------------------------------------------------------------------------- #
 # Individual tests
 # --------------------------------------------------------------------------- #
-def test_db_creation(temp_db: pathlib.Path) -> None:
+def test_db_creation(temp_db: Path) -> None:
     """After migration the ledger table exists and is empty."""
     rows = fetch_by_status("pending")
     assert rows == [], "Table should be empty after migration"
 
 
-def test_insert_single(temp_db: pathlib.Path) -> None:
+def test_insert_single(temp_db: Path) -> None:
     """Insert one LedgerEntry and verify it can be fetched."""
     tx = Transaction(
         transaction_date=datetime.date(2023, 1, 15),
@@ -68,7 +52,7 @@ def test_insert_single(temp_db: pathlib.Path) -> None:
     range(3),
     ids=lambda i: f"row-{i}",
 )
-def test_insert_multiple_and_fetch(temp_db: pathlib.Path, index: int) -> None:
+def test_insert_multiple_and_fetch(temp_db: Path, index: int) -> None:
     """Insert several entries and confirm all are returned."""
     tx = Transaction(
         transaction_date=datetime.date(2023, 1, 15) + datetime.timedelta(days=index),
@@ -91,7 +75,7 @@ def test_insert_multiple_and_fetch(temp_db: pathlib.Path, index: int) -> None:
     assert fetched_entry.fingerprint == entry.fingerprint
 
 
-def test_deduplication(temp_db: pathlib.Path) -> None:
+def test_deduplication(temp_db: Path) -> None:
     """INSERT OR IGNORE should ignore a duplicate fingerprint."""
     tx = Transaction(
         transaction_date=datetime.date(2023, 1, 15),
