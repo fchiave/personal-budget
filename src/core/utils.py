@@ -24,7 +24,7 @@ def parse_amount(debit_raw: str | None, credit_raw: str | None) -> Decimal:
 def validate_csv_row(row: dict[str, str]) -> None:
     """Ensure all required columns exist in the row."""
     missing = REQUIRED_COLUMNS - row.keys()
-    if missing:
+    if missing and not (missing == {"Credit"} and row.get("Debit")):
         raise ValueError(f"Row missing columns: {sorted(missing)}")
 
 
@@ -39,7 +39,7 @@ def row_to_transaction(row: dict[str, str]) -> Transaction:
         card_no=row["Card No."].strip(),
         description=row["Description"].strip(),
         category=row["Category"].strip(),
-        amount=parse_amount(row["Debit"], row["Credit"]),
+        amount=parse_amount(row.get("Debit"), row.get("Credit")),
     )
 
 
